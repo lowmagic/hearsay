@@ -1,10 +1,14 @@
-FROM python:3.12-slim AS app
+FROM python:3.12-slim-trixie AS app
 
 # Install from a throwaway copy: source files keep the host clone's modes
 # (root-only under a 077 umask), which the non-root runtime user can't read.
 COPY pyproject.toml /src/
 COPY hearsay /src/hearsay
 RUN pip install --no-cache-dir /src && rm -rf /src
+# A fixed uid, so the volume mounts can be owned by it (infra runs the service
+# as 3101:3101).
+RUN groupadd --system --gid 3101 hearsay \
+    && useradd --system --uid 3101 --gid hearsay --no-create-home hearsay
 
 # Reprocessing: adds torch (CPU) and the speaker model, pinned to a commit and
 # baked in so runs are offline and repeatable, ffmpeg to decode imports, and
@@ -33,18 +37,23 @@ ENV HEARSAY_MODEL_DIR=/models/ecapa HEARSAY_AFFECT_MODEL_DIR=/models/affect HEAR
 # Last in the stage, so a new commit doesn't rebuild the layers above.
 ARG HEARSAY_COMMIT=unknown
 ENV HEARSAY_COMMIT=$HEARSAY_COMMIT
+USER hearsay
 
 # The test suite, for running on the NAS where real captures are mounted.
 FROM worker AS test
+# The dev extra installs into system site-packages, which needs root.
+USER root
 COPY pyproject.toml /src/
 COPY hearsay /src/hearsay
 RUN pip install --no-cache-dir "/src[dev]" && rm -rf /src
 COPY tests /tests
 RUN chmod -R a+rX /tests
 ENV PYTHONDONTWRITEBYTECODE=1
+USER hearsay
 
 # Last stage: what a plain `build` produces. The portal runs the same image
 # with its own command (install/compose.yaml).
 FROM app AS receiver
 EXPOSE 8000
+USER hearsay
 CMD ["uvicorn", "--factory", "hearsay.receiver:capture_app_from_env", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
