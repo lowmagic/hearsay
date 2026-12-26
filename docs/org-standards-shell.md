@@ -1,4 +1,4 @@
-<!-- lowmagic/.github code-standards/shell.md at 044c5aace4448f810098cba070f30562254b2c88. Change it there, then run make sync-standards. -->
+<!-- lowmagic/.github code-standards/shell.md at 2bede3a. Change it there, then run make sync-standards. -->
 # Shell standards
 
 Decisions for shell scripts, beneath the org [standards](https://github.com/lowmagic/.github/blob/main/code-standards/README.md).

@@ -1,4 +1,4 @@
-<!-- lowmagic/.github code-standards/sql.md at 044c5aace4448f810098cba070f30562254b2c88. Change it there, then run make sync-standards. -->
+<!-- lowmagic/.github code-standards/sql.md at 2bede3a. Change it there, then run make sync-standards. -->
 # SQL standards
 
 Decisions for SQL and the databases that hold it, beneath the org [standards](https://github.com/lowmagic/.github/blob/main/code-standards/README.md). In Python, [python.md](https://github.com/lowmagic/.github/blob/main/code-standards/python.md) also covers SQL: parameterized queries through `sqlite3` or psycopg 3, numbered `NNN_name.sql` migrations, and a scratch database for each test run.
